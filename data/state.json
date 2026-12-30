@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-30T03:47:19.753779+00:00",
+  "updated_at": "2026-12-30T09:57:30.448394+00:00",
   "verdict": "PASS",
   "market": {
     "ticker": "KXNBAGAME-26DEC31SASCHA-SAS",
     "event_ticker": "KXNBAGAME-26DEC31SASCHA",
     "title": "San Antonio wins",
     "close_time": "2027-01-02T18:00:00Z",
-    "yes_ask": 0.72,
-    "yes_bid": 0.71,
-    "last_price": 0.72,
-    "volume_24h": 5590.45
+    "yes_ask": 0.75,
+    "yes_bid": 0.72,
+    "last_price": 0.75,
+    "volume_24h": 20624.67
   },
   "session_low": 0.72,
-  "session_high": 0.72,
+  "session_high": 0.75,
   "gates": [
     {
       "name": "Kalshi Price >= 80c & Tight Spread",
       "pass": false,
-      "detail": "Ask: 72c | Bid: 71c | Spread: 1c"
+      "detail": "Ask: 75c | Bid: 72c | Spread: 3c"
     },
     {
       "name": "Spurs Starters Healthy",
