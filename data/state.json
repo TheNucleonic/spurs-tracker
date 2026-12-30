@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-30T02:46:31.127336+00:00",
+  "updated_at": "2026-12-30T03:47:01.736401+00:00",
   "verdict": "PASS",
   "market": {
-    "ticker": "KXNBAGAME-26DEC29SASMEM-SAS",
-    "event_ticker": "KXNBAGAME-26DEC29SASMEM",
+    "ticker": "KXNBAGAME-26DEC31SASCHA-SAS",
+    "event_ticker": "KXNBAGAME-26DEC31SASCHA",
     "title": "San Antonio wins",
-    "close_time": "2027-01-01T01:00:00Z",
-    "yes_ask": 1.0,
-    "yes_bid": 0.99,
-    "last_price": 0.99,
-    "volume_24h": 1747611.15
+    "close_time": "2027-01-02T18:00:00Z",
+    "yes_ask": 0.72,
+    "yes_bid": 0.71,
+    "last_price": 0.72,
+    "volume_24h": 5590.45
   },
-  "session_low": 1.0,
-  "session_high": 1.0,
+  "session_low": 0.72,
+  "session_high": 0.72,
   "gates": [
     {
       "name": "Kalshi Price >= 80c & Tight Spread",
-      "pass": true,
-      "detail": "Ask: 100c | Bid: 99c | Spread: 1c"
+      "pass": false,
+      "detail": "Ask: 72c | Bid: 71c | Spread: 1c"
     },
     {
       "name": "Spurs Starters Healthy",
@@ -26,8 +26,8 @@
     },
     {
       "name": "Schedule / Fatigue Check",
-      "pass": false,
-      "detail": "Road B2B (@ WAS after @ CHA)"
+      "pass": true,
+      "detail": "Clean schedule spot"
     }
   ],
   "injuries": [
