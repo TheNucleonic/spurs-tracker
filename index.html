@@ -28,6 +28,7 @@
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
     .ok { background: #14532d; color: #86efac; }
     .bad { background: #7f1d1d; color: #fca5a5; }
+    .partial { background: #713f12; color: #fde047; }
     .wait { background: #334155; color: #cbd5e1; }
     .sec-title { font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     .meta { font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 8px; }
@@ -143,15 +144,19 @@
 
       // Weighted Gates
       document.getElementById('gate-total').textContent = `${state.score}/100 pts`;
-      document.getElementById('gates').innerHTML = state.gates.map(g => `
-        <div class="row">
-          <div>
-            <div style="font-weight:600;">${g.name} <span style="color:#94a3b8;font-weight:400;">(${g.weight}%)</span></div>
-            <div style="font-size:0.8rem;color:#94a3b8;">${g.detail}</div>
+      document.getElementById('gates').innerHTML = state.gates.map(g => {
+        const badgeClass = g.status === 'pass' ? 'ok' : g.status === 'partial' ? 'partial' : 'bad';
+        const pts = g.points !== undefined ? g.points : (g.pass ? g.weight : 0);
+        return `
+          <div class="row">
+            <div>
+              <div style="font-weight:600;">${g.name} <span style="color:#94a3b8;font-weight:400;">(${g.weight}%)</span></div>
+              <div style="font-size:0.8rem;color:#94a3b8;">${g.detail}</div>
+            </div>
+            <span class="badge ${badgeClass}">${pts > 0 ? '+' + pts : '0'}</span>
           </div>
-          <span class="badge ${g.pass ? 'ok' : 'bad'}">${g.pass ? '+' + g.weight : '0'}</span>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       // Price Chart
       const pts = history[state.market.ticker] || [];
