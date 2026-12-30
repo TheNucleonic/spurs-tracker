@@ -39,6 +39,7 @@
   <div class="card">
     <div id="next-matchup" style="font-size:1.15rem;font-weight:700;text-align:center;">Loading Spurs...</div>
     <div id="next-date" class="sub-center"></div>
+    <div id="location-info" class="sub-center" style="margin-top:8px;"></div>
     <div id="verdict" class="verdict NOGAME">--</div>
     <div id="score-line" class="sub-center"></div>
   </div>
@@ -95,6 +96,9 @@
         document.getElementById('next-date').textContent = new Date(ng.date).toLocaleString([], {
           weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
         });
+        document.getElementById('location-info').innerHTML = ng.is_home
+          ? '<span class="badge ok">HOME • San Antonio</span>'
+          : '<span class="badge wait">AWAY • Road Game</span>';
       } else if (state.market) {
         document.getElementById('next-matchup').textContent = state.market.title;
       } else {
