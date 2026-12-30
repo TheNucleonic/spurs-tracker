@@ -2,55 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <!-- App Icon for iOS & Android -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradeTracker — Spurs</title>
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="icon" type="image/png" href="./icon.png" />
-  
-  <!-- iOS Web App Mode (Makes it open like a full-screen app instead of a browser tab) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TradeTracker" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spurs 80% Trade Tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; max-width: 640px; margin: 0 auto; padding: 20px; }
-    .card { background: #1e293b; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-    .verdict { font-size: 2.2rem; font-weight: 800; text-align: center; padding: 14px; border-radius: 10px; margin-top: 10px; }
-    .TRADE { background: #16a34a; color: #fff; }
-    .PASS { background: #dc2626; color: #fff; }
+    .card { background: #1e293b; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .verdict { font-size: 2.3rem; font-weight: 800; text-align: center; padding: 14px; border-radius: 10px; margin-top: 10px; letter-spacing: 0.5px; }
+    .BUY { background: #16a34a; color: #fff; }
+    .DONT { background: #dc2626; color: #fff; }
     .NOGAME { background: #475569; color: #fff; }
+    .sub-center { text-align: center; color: #94a3b8; font-size: 0.85rem; margin-top: 6px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
     .stat-val { font-size: 1.5rem; font-weight: 700; }
-    .stat-lbl { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
-    .gate { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #334155; }
-    .gate:last-child { border-bottom: none; }
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
+    .stat-lbl { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; }
+    .payout-box { background: #0f172a; border-radius: 10px; padding: 10px; text-align: center; margin-top: 12px; font-size: 0.95rem; color: #86efac; font-weight: 600; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #334155; }
+    .row:last-child { border-bottom: none; }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
     .ok { background: #14532d; color: #86efac; }
     .bad { background: #7f1d1d; color: #fca5a5; }
-    .meta { font-size: 0.8rem; color: #94a3b8; text-align: center; }
+    .wait { background: #334155; color: #cbd5e1; }
+    .sec-title { font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .meta { font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 8px; }
   </style>
 </head>
 <body>
+  <!-- Next Game & Verdict -->
   <div class="card">
-    <div id="title" style="font-size:1.1rem;font-weight:600;text-align:center;">Loading Spurs Market...</div>
+    <div id="next-matchup" style="font-size:1.15rem;font-weight:700;text-align:center;">Loading Spurs...</div>
+    <div id="next-date" class="sub-center"></div>
     <div id="verdict" class="verdict NOGAME">--</div>
+    <div id="score-line" class="sub-center"></div>
   </div>
 
-  <div class="card stats">
-    <div><div class="stat-val" id="cur-price">--</div><div class="stat-lbl">Current Ask</div></div>
-    <div><div class="stat-val" id="low-price" style="color:#38bdf8;">--</div><div class="stat-lbl">Session Low</div></div>
-    <div><div class="stat-val" id="high-price">--</div><div class="stat-lbl">Session High</div></div>
-  </div>
-
+  <!-- Odds & $10 Payout -->
   <div class="card">
-    <canvas id="priceChart" height="140"></canvas>
+    <div class="stats">
+      <div><div class="stat-val" id="cur-price">--</div><div class="stat-lbl">Current Ask</div></div>
+      <div><div class="stat-val" id="low-price" style="color:#38bdf8;">--</div><div class="stat-lbl">Session Low</div></div>
+      <div><div class="stat-val" id="high-price">--</div><div class="stat-lbl">Session High</div></div>
+    </div>
+    <div class="payout-box" id="payout-box">$10 wins --</div>
   </div>
 
+  <!-- Price Chart -->
   <div class="card">
-    <div style="font-weight:700;margin-bottom:8px;">Decision Gates</div>
+    <canvas id="priceChart" height="130"></canvas>
+  </div>
+
+  <!-- Weighted Decision Gates -->
+  <div class="card">
+    <div class="sec-title"><span>Weighted Decision Gates</span><span id="gate-total" style="font-size:0.85rem;color:#94a3b8;"></span></div>
     <div id="gates"></div>
+  </div>
+
+  <!-- Official Starting Lineup -->
+  <div class="card">
+    <div class="sec-title">
+      <span>Starting Lineup</span>
+      <span id="lineup-badge" class="badge wait">Not yet</span>
+    </div>
+    <div id="lineup-list" style="font-size:0.9rem;color:#cbd5e1;">Official starters not announced yet.</div>
+  </div>
+
+  <!-- Next 5 Games Schedule -->
+  <div class="card">
+    <div class="sec-title"><span>Next 5 Spurs Games</span></div>
+    <div id="schedule"></div>
   </div>
 
   <div class="meta" id="updated"></div>
@@ -61,30 +86,74 @@
       const history = await fetch('./data/price_history.json?t=' + Date.now()).then(r => r.json()).catch(() => ({}));
 
       document.getElementById('updated').textContent = 'Last updated: ' + new Date(state.updated_at).toLocaleString();
-      const vEl = document.getElementById('verdict');
-      vEl.textContent = state.verdict;
-      vEl.className = 'verdict ' + state.verdict.replace(' ', '');
 
-      if (!state.market) {
-        document.getElementById('title').textContent = 'No Open Spurs Market on Kalshi';
-        return;
+      // Next Game Header
+      if (state.next_game) {
+        const ng = state.next_game;
+        document.getElementById('next-matchup').textContent = `Spurs ${ng.home_away} ${ng.opponent} (${ng.opponent_record})`;
+        document.getElementById('next-date').textContent = new Date(ng.date).toLocaleString([], {
+          weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+        });
+      } else if (state.market) {
+        document.getElementById('next-matchup').textContent = state.market.title;
+      } else {
+        document.getElementById('next-matchup').textContent = 'No Open Spurs Market';
       }
 
-      document.getElementById('title').textContent = state.market.title;
+      // Verdict Badge
+      const vEl = document.getElementById('verdict');
+      vEl.textContent = state.verdict;
+      const cls = state.verdict === 'BUY' ? 'BUY' : state.verdict === "DON'T" ? 'DONT' : 'NOGAME';
+      vEl.className = 'verdict ' + cls;
+      document.getElementById('score-line').textContent = state.market ? `Confidence Score: ${state.score} / 100 (Need 80+ to BUY)` : '';
+
+      // Starting Lineup
+      if (state.lineup) {
+        const lb = document.getElementById('lineup-badge');
+        lb.textContent = state.lineup.status;
+        lb.className = 'badge ' + (state.lineup.confirmed ? 'ok' : 'wait');
+        document.getElementById('lineup-list').innerHTML = state.lineup.confirmed
+          ? state.lineup.starters.join(' • ')
+          : 'Official starters not announced yet.';
+      }
+
+      // Next 5 Games Schedule
+      if (state.upcoming_games && state.upcoming_games.length) {
+        document.getElementById('schedule').innerHTML = state.upcoming_games.map(g => `
+          <div class="row">
+            <div>
+              <div style="font-weight:600;">${g.home_away} ${g.opponent}</div>
+              <div style="font-size:0.8rem;color:#94a3b8;">${new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</div>
+            </div>
+            <span class="badge wait">${g.opponent_record}</span>
+          </div>
+        `).join('');
+      }
+
+      if (!state.market) return;
+
+      // Odds & $10 Payout
       document.getElementById('cur-price').textContent = Math.round(state.market.yes_ask * 100) + '¢';
       document.getElementById('low-price').textContent = Math.round(state.session_low * 100) + '¢';
       document.getElementById('high-price').textContent = Math.round(state.session_high * 100) + '¢';
+      if (state.payout_10) {
+        document.getElementById('payout-box').textContent =
+          `$10 wins $${state.payout_10.profit.toFixed(2)} profit ($${state.payout_10.total.toFixed(2)} total payout)`;
+      }
 
+      // Weighted Gates
+      document.getElementById('gate-total').textContent = `${state.score}/100 pts`;
       document.getElementById('gates').innerHTML = state.gates.map(g => `
-        <div class="gate">
+        <div class="row">
           <div>
-            <div style="font-weight:600;">${g.name}</div>
+            <div style="font-weight:600;">${g.name} <span style="color:#94a3b8;font-weight:400;">(${g.weight}%)</span></div>
             <div style="font-size:0.8rem;color:#94a3b8;">${g.detail}</div>
           </div>
-          <span class="badge ${g.pass ? 'ok' : 'bad'}">${g.pass ? 'PASS' : 'FAIL'}</span>
+          <span class="badge ${g.pass ? 'ok' : 'bad'}">${g.pass ? '+' + g.weight : '0'}</span>
         </div>
       `).join('');
 
+      // Price Chart
       const pts = history[state.market.ticker] || [];
       new Chart(document.getElementById('priceChart'), {
         type: 'line',
