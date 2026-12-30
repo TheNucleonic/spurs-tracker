@@ -204,10 +204,10 @@ def main():
     tight_spread = spread <= MAX_SPREAD
 
     if ask >= 0.80 and tight_spread:
-        price_points = 55
+        price_points = 60
         price_status = "pass"
     elif 0.70 <= ask < 0.80 and tight_spread:
-        price_points = 35
+        price_points = 40
         price_status = "partial"
     else:
         price_points = 0
@@ -224,12 +224,10 @@ def main():
     fatigue_note = FATIGUE_FLAGS.get(game_date, "Clean schedule spot")
     gate_fatigue = game_date not in FATIGUE_FLAGS
 
-    gate_home = next_game["is_home"] if next_game else False
-
     gates = [
         {
-            "name": "Kalshi Price & Spread (70-79c: 35% | 80c+: 55%)",
-            "weight": 55,
+            "name": "Kalshi Price & Spread (70-79c: 40% | 80c+: 60%)",
+            "weight": 60,
             "points": price_points,
             "status": price_status,
             "pass": price_points > 0,
@@ -250,14 +248,6 @@ def main():
             "status": "pass" if gate_fatigue else "fail",
             "pass": gate_fatigue,
             "detail": fatigue_note,
-        },
-        {
-            "name": "Home Court Advantage",
-            "weight": 5,
-            "points": 5 if gate_home else 0,
-            "status": "pass" if gate_home else "fail",
-            "pass": gate_home,
-            "detail": "Home game (San Antonio)" if gate_home else "Road game",
         },
     ]
 
