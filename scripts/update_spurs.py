@@ -6,13 +6,17 @@ import requests
 # --- CONFIGURATION ---
 KALSHI_BASE = "https://api.elections.kalshi.com/trade-api/v2"
 ESPN_INJURIES_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
-NTFY_TOPIC = os.getenv("NTFY_TOPIC", "")  # Set as GitHub Repo Secret (e.g. "kevin-spurs-alerts-99")
+ESPN_SPURS_SCHED_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/24/schedule"
+ESPN_STANDINGS_URL = "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
+ESPN_SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary"
 
-MIN_PRICE = 0.80        # 80 cents minimum threshold
-MAX_SPREAD = 0.03       # Max 3 cents bid-ask spread
+NTFY_TOPIC = os.getenv("NTFY_TOPIC", "")
+
+MIN_PRICE = 0.80
+MAX_SPREAD = 0.03
+BUY_SCORE_THRESHOLD = 80
 CORE_STARTERS = ["Victor Wembanyama", "De'Aaron Fox", "Stephon Castle", "Devin Vassell"]
 
-# High-risk fatigue dates from the remaining 2026-27 schedule
 FATIGUE_FLAGS = {
     "2027-01-01": "Road B2B (@ WAS after @ CHA)",
     "2027-01-14": "International Travel (Paris, France)",
@@ -25,38 +29,101 @@ FATIGUE_FLAGS = {
 }
 
 def get_spurs_kalshi_market():
-    """Find the next open San Antonio Spurs game market on Kalshi."""
     url = f"{KALSHI_BASE}/markets"
     params = {"series_ticker": "KXNBAGAME", "status": "open", "limit": 200}
     resp = requests.get(url, params=params, timeout=15)
     resp.raise_for_status()
     markets = resp.json().get("markets", [])
-
     sas_markets = [m for m in markets if m.get("ticker", "").endswith("-SAS")]
     if not sas_markets:
         return None
-
-    # Pick the soonest closing/expiring Spurs game
     sas_markets.sort(key=lambda x: x.get("close_time", "9999"))
     m = sas_markets[0]
     return {
         "ticker": m["ticker"],
-        "event_ticker": m["event_ticker"],
         "title": m.get("title", "San Antonio Spurs"),
         "close_time": m.get("close_time"),
         "yes_ask": float(m.get("yes_ask_dollars") or 0),
         "yes_bid": float(m.get("yes_bid_dollars") or 0),
         "last_price": float(m.get("last_price_dollars") or 0),
-        "volume_24h": float(m.get("volume_24h_fp") or 0),
     }
 
+def get_team_records():
+    """Map ESPN team ID -> 'W-L' record string."""
+    records = {}
+    try:
+        resp = requests.get(ESPN_STANDINGS_URL, timeout=15)
+        resp.raise_for_status()
+        for conf in resp.json().get("children", []):
+            for entry in conf.get("standings", {}).get("entries", []):
+                tid = str(entry.get("team", {}).get("id", ""))
+                wins = next((s.get("displayValue") for s in entry.get("stats", []) if s.get("name") == "wins"), "0")
+                losses = next((s.get("displayValue") for s in entry.get("stats", []) if s.get("name") == "losses"), "0")
+                records[tid] = f"{wins}-{losses}"
+    except Exception:
+        pass
+    return records
+
+def get_upcoming_schedule(records):
+    """Fetch next 5 upcoming Spurs games from ESPN."""
+    upcoming = []
+    try:
+        resp = requests.get(ESPN_SPURS_SCHED_URL, timeout=15)
+        resp.raise_for_status()
+        for ev in resp.json().get("events", []):
+            comp = ev.get("competitions", [{}])[0]
+            status_type = comp.get("status", {}).get("type", {}).get("name", "")
+            if status_type in ("STATUS_FINAL", "STATUS_POSTPONED", "STATUS_CANCELED"):
+                continue
+            competitors = comp.get("competitors", [])
+            spurs = next((c for c in competitors if str(c.get("id")) == "24"), None)
+            opp = next((c for c in competitors if str(c.get("id")) != "24"), None)
+            if not spurs or not opp:
+                continue
+            opp_team = opp.get("team", {})
+            opp_id = str(opp_team.get("id", ""))
+            is_home = spurs.get("homeAway") == "home"
+            upcoming.append({
+                "event_id": ev.get("id"),
+                "date": ev.get("date"),
+                "opponent": opp_team.get("displayName", "Unknown"),
+                "opponent_abbr": opp_team.get("abbreviation", "OPP"),
+                "opponent_record": records.get(opp_id, "--"),
+                "home_away": "vs." if is_home else "@",
+                "is_home": is_home,
+            })
+            if len(upcoming) >= 5:
+                break
+    except Exception:
+        pass
+    return upcoming
+
+def get_starting_lineup(event_id):
+    """Check if Spurs official starting 5 is announced on ESPN."""
+    if not event_id:
+        return {"confirmed": False, "status": "Not yet", "starters": []}
+    try:
+        resp = requests.get(ESPN_SUMMARY_URL, params={"event": event_id}, timeout=15)
+        resp.raise_for_status()
+        data = resp.json()
+        for team_box in data.get("boxscore", {}).get("players", []):
+            if str(team_box.get("team", {}).get("id")) == "24":
+                starters = []
+                for stat_group in team_box.get("statistics", []):
+                    for ath in stat_group.get("athletes", []):
+                        if ath.get("starter"):
+                            starters.append(ath.get("athlete", {}).get("displayName", ""))
+                if len(starters) >= 5:
+                    return {"confirmed": True, "status": "Clear", "starters": starters[:5]}
+    except Exception:
+        pass
+    return {"confirmed": False, "status": "Not yet", "starters": []}
+
 def get_spurs_injuries():
-    """Fetch current Spurs injuries from ESPN."""
     resp = requests.get(ESPN_INJURIES_URL, timeout=15)
     resp.raise_for_status()
-    data = resp.json()
     spurs_inj = []
-    for team in data.get("injuries", []):
+    for team in resp.json().get("injuries", []):
         if "Spurs" in team.get("displayName", ""):
             for item in team.get("injuries", []):
                 spurs_inj.append({
@@ -80,22 +147,33 @@ def main():
     os.makedirs("data", exist_ok=True)
     now_iso = datetime.now(timezone.utc).isoformat()
 
+    records = get_team_records()
+    upcoming = get_upcoming_schedule(records)
+    next_game = upcoming[0] if upcoming else None
+    lineup = get_starting_lineup(next_game["event_id"] if next_game else None)
     market = get_spurs_kalshi_market()
     injuries = get_spurs_injuries()
 
     if not market:
-        state = {"updated_at": now_iso, "verdict": "NO GAME", "market": None, "gates": [], "injuries": injuries}
+        state = {
+            "updated_at": now_iso,
+            "verdict": "NO GAME",
+            "score": 0,
+            "next_game": next_game,
+            "upcoming_games": upcoming,
+            "lineup": lineup,
+            "market": None,
+            "payout_10": None,
+            "gates": [],
+            "injuries": injuries,
+        }
         with open("data/state.json", "w") as f:
             json.dump(state, f, indent=2)
         return
 
-    # --- UPDATE PRICE HISTORY (for Low Tracking) ---
+    # --- PRICE HISTORY ---
     hist_path = "data/price_history.json"
-    history = {}
-    if os.path.exists(hist_path):
-        with open(hist_path) as f:
-            history = json.load(f)
-
+    history = json.load(open(hist_path)) if os.path.exists(hist_path) else {}
     ticker = market["ticker"]
     points = history.get(ticker, [])
     prev_low = min((p["yes_ask"] for p in points if p["yes_ask"] > 0), default=1.0)
@@ -106,55 +184,77 @@ def main():
         "yes_bid": market["yes_bid"],
         "last": market["last_price"],
     })
-    history[ticker] = points[-200:]  # Keep last 200 snapshots per game
+    history[ticker] = points[-200:]
     with open(hist_path, "w") as f:
         json.dump(history, f, indent=2)
 
     session_low = min((p["yes_ask"] for p in points if p["yes_ask"] > 0), default=market["yes_ask"])
     session_high = max((p["yes_ask"] for p in points if p["yes_ask"] > 0), default=market["yes_ask"])
 
-    # --- EVALUATE 5 GATES ---
-    spread = round(market["yes_ask"] - market["yes_bid"], 4)
-    gate_price = market["yes_ask"] >= MIN_PRICE and spread <= MAX_SPREAD
+    # --- $10 PAYOUT EXAMPLE ---
+    ask = market["yes_ask"]
+    if ask > 0:
+        profit_10 = round((10.0 / ask) - 10.0, 2)
+        total_10 = round(10.0 / ask, 2)
+    else:
+        profit_10, total_10 = 0.0, 0.0
 
-    wemby_out = any(
-        "Wembanyama" in i["player"] and i["status"] in ("Out", "Doubtful")
-        for i in injuries
-    )
+    # --- WEIGHTED DECISION GATES (Total = 100 pts) ---
+    spread = round(market["yes_ask"] - market["yes_bid"], 4)
+    gate_price = ask >= MIN_PRICE and spread <= MAX_SPREAD
+
+    wemby_out = any("Wembanyama" in i["player"] and i["status"] in ("Out", "Doubtful") for i in injuries)
     core_out = sum(
         1 for i in injuries
         if any(s in i["player"] for s in CORE_STARTERS) and i["status"] in ("Out", "Doubtful")
     )
     gate_health = (not wemby_out) and (core_out < 2)
 
-    game_date = (market["close_time"] or "")[:10]
+    game_date = (next_game["date"] if next_game else (market["close_time"] or ""))[:10]
     fatigue_note = FATIGUE_FLAGS.get(game_date, "Clean schedule spot")
     gate_fatigue = game_date not in FATIGUE_FLAGS
 
+    gate_home = next_game["is_home"] if next_game else False
+
     gates = [
         {
-            "name": "Kalshi Price >= 80c & Tight Spread",
+            "name": "Kalshi Price >= 80c & Spread",
+            "weight": 55,
             "pass": gate_price,
-            "detail": f"Ask: {int(market['yes_ask']*100)}c | Bid: {int(market['yes_bid']*100)}c | Spread: {int(spread*100)}c",
+            "detail": f"Ask: {int(ask*100)}c | Bid: {int(market['yes_bid']*100)}c | Spread: {int(spread*100)}c",
         },
         {
             "name": "Spurs Starters Healthy",
+            "weight": 25,
             "pass": gate_health,
             "detail": "All clear" if gate_health else f"Wemby out: {wemby_out}, Core out: {core_out}",
         },
         {
-            "name": "Schedule / Fatigue Check",
+            "name": "Schedule / Fatigue",
+            "weight": 15,
             "pass": gate_fatigue,
             "detail": fatigue_note,
         },
+        {
+            "name": "Home Court Advantage",
+            "weight": 5,
+            "pass": gate_home,
+            "detail": "Home game (San Antonio)" if gate_home else "Road game",
+        },
     ]
 
-    verdict = "TRADE" if all(g["pass"] for g in gates) else "PASS"
+    score = sum(g["weight"] for g in gates if g["pass"])
+    verdict = "BUY" if score >= BUY_SCORE_THRESHOLD else "DON'T"
 
     state = {
         "updated_at": now_iso,
         "verdict": verdict,
+        "score": score,
+        "next_game": next_game,
+        "upcoming_games": upcoming,
+        "lineup": lineup,
         "market": market,
+        "payout_10": {"profit": profit_10, "total": total_10},
         "session_low": session_low,
         "session_high": session_high,
         "gates": gates,
@@ -163,12 +263,10 @@ def main():
     with open("data/state.json", "w") as f:
         json.dump(state, f, indent=2)
 
-    # --- NOTIFICATIONS ---
-    # Alert if price hits a new session low while still in tradeable range (>= 80c)
-    if market["yes_ask"] < prev_low and verdict == "TRADE":
+    if ask < prev_low and verdict == "BUY":
         send_ntfy(
-            f"Spurs Dip Alert: {int(market['yes_ask']*100)}c",
-            f"{market['title']} hit a new low of {int(market['yes_ask']*100)}c. Verdict: TRADE.",
+            f"Spurs BUY Dip: {int(ask*100)}c",
+            f"{market['title']} hit a new low of {int(ask*100)}c ($10 wins ${profit_10:.2f}). Score: {score}/100.",
             priority="high",
         )
 
