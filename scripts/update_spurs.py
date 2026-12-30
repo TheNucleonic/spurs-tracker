@@ -199,9 +199,19 @@ def main():
     else:
         profit_10, total_10 = 0.0, 0.0
 
-    # --- WEIGHTED DECISION GATES (Total = 100 pts) ---
+ # --- WEIGHTED DECISION GATES (Total = 100 pts) ---
     spread = round(market["yes_ask"] - market["yes_bid"], 4)
-    gate_price = ask >= MIN_PRICE and spread <= MAX_SPREAD
+    tight_spread = spread <= MAX_SPREAD
+
+    if ask >= 0.80 and tight_spread:
+        price_points = 55
+        price_status = "pass"
+    elif 0.70 <= ask < 0.80 and tight_spread:
+        price_points = 35
+        price_status = "partial"
+    else:
+        price_points = 0
+        price_status = "fail"
 
     wemby_out = any("Wembanyama" in i["player"] and i["status"] in ("Out", "Doubtful") for i in injuries)
     core_out = sum(
@@ -218,32 +228,40 @@ def main():
 
     gates = [
         {
-            "name": "Kalshi Price >= 80c & Spread",
+            "name": "Kalshi Price & Spread (70-79c: 35% | 80c+: 55%)",
             "weight": 55,
-            "pass": gate_price,
+            "points": price_points,
+            "status": price_status,
+            "pass": price_points > 0,
             "detail": f"Ask: {int(ask*100)}c | Bid: {int(market['yes_bid']*100)}c | Spread: {int(spread*100)}c",
         },
         {
             "name": "Spurs Starters Healthy",
             "weight": 25,
+            "points": 25 if gate_health else 0,
+            "status": "pass" if gate_health else "fail",
             "pass": gate_health,
             "detail": "All clear" if gate_health else f"Wemby out: {wemby_out}, Core out: {core_out}",
         },
         {
             "name": "Schedule / Fatigue",
             "weight": 15,
+            "points": 15 if gate_fatigue else 0,
+            "status": "pass" if gate_fatigue else "fail",
             "pass": gate_fatigue,
             "detail": fatigue_note,
         },
         {
             "name": "Home Court Advantage",
             "weight": 5,
+            "points": 5 if gate_home else 0,
+            "status": "pass" if gate_home else "fail",
             "pass": gate_home,
             "detail": "Home game (San Antonio)" if gate_home else "Road game",
         },
     ]
 
-    score = sum(g["weight"] for g in gates if g["pass"])
+    score = sum(g["points"] for g in gates)
     verdict = "BUY" if score >= BUY_SCORE_THRESHOLD else "DON'T"
 
     state = {
