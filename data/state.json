@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-30T21:46:57.060740+00:00",
+  "updated_at": "2026-12-30T21:53:27.854617+00:00",
   "verdict": "DON'T",
-  "score": 40,
+  "score": 75,
   "next_game": {
     "event_id": "401910226",
     "date": "2026-12-31T18:00Z",
@@ -79,26 +79,34 @@
   "session_high": 0.75,
   "gates": [
     {
-      "name": "Kalshi Price >= 80c & Spread",
+      "name": "Kalshi Price & Spread (70-79c: 35% | 80c+: 55%)",
       "weight": 55,
-      "pass": false,
+      "points": 35,
+      "status": "partial",
+      "pass": true,
       "detail": "Ask: 72c | Bid: 71c | Spread: 1c"
     },
     {
       "name": "Spurs Starters Healthy",
       "weight": 25,
+      "points": 25,
+      "status": "pass",
       "pass": true,
       "detail": "All clear"
     },
     {
       "name": "Schedule / Fatigue",
       "weight": 15,
+      "points": 15,
+      "status": "pass",
       "pass": true,
       "detail": "Clean schedule spot"
     },
     {
       "name": "Home Court Advantage",
       "weight": 5,
+      "points": 0,
+      "status": "fail",
       "pass": false,
       "detail": "Road game"
     }
