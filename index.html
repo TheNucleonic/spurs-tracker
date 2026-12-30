@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spurs 80% Trade Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; max-width: 640px; margin: 0 auto; padding: 20px; }
+    .card { background: #1e293b; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    .verdict { font-size: 2.2rem; font-weight: 800; text-align: center; padding: 14px; border-radius: 10px; margin-top: 10px; }
+    .TRADE { background: #16a34a; color: #fff; }
+    .PASS { background: #dc2626; color: #fff; }
+    .NOGAME { background: #475569; color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+    .stat-val { font-size: 1.5rem; font-weight: 700; }
+    .stat-lbl { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
+    .gate { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #334155; }
+    .gate:last-child { border-bottom: none; }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
+    .ok { background: #14532d; color: #86efac; }
+    .bad { background: #7f1d1d; color: #fca5a5; }
+    .meta { font-size: 0.8rem; color: #94a3b8; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="title" style="font-size:1.1rem;font-weight:600;text-align:center;">Loading Spurs Market...</div>
+    <div id="verdict" class="verdict NOGAME">--</div>
+  </div>
+
+  <div class="card stats">
+    <div><div class="stat-val" id="cur-price">--</div><div class="stat-lbl">Current Ask</div></div>
+    <div><div class="stat-val" id="low-price" style="color:#38bdf8;">--</div><div class="stat-lbl">Session Low</div></div>
+    <div><div class="stat-val" id="high-price">--</div><div class="stat-lbl">Session High</div></div>
+  </div>
+
+  <div class="card">
+    <canvas id="priceChart" height="140"></canvas>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:8px;">Decision Gates</div>
+    <div id="gates"></div>
+  </div>
+
+  <div class="meta" id="updated"></div>
+
+  <script>
+    async function load() {
+      const state = await fetch('./data/state.json?t=' + Date.now()).then(r => r.json());
+      const history = await fetch('./data/price_history.json?t=' + Date.now()).then(r => r.json()).catch(() => ({}));
+
+      document.getElementById('updated').textContent = 'Last updated: ' + new Date(state.updated_at).toLocaleString();
+      const vEl = document.getElementById('verdict');
+      vEl.textContent = state.verdict;
+      vEl.className = 'verdict ' + state.verdict.replace(' ', '');
+
+      if (!state.market) {
+        document.getElementById('title').textContent = 'No Open Spurs Market on Kalshi';
+        return;
+      }
+
+      document.getElementById('title').textContent = state.market.title;
+      document.getElementById('cur-price').textContent = Math.round(state.market.yes_ask * 100) + '¢';
+      document.getElementById('low-price').textContent = Math.round(state.session_low * 100) + '¢';
+      document.getElementById('high-price').textContent = Math.round(state.session_high * 100) + '¢';
+
+      document.getElementById('gates').innerHTML = state.gates.map(g => `
+        <div class="gate">
+          <div>
+            <div style="font-weight:600;">${g.name}</div>
+            <div style="font-size:0.8rem;color:#94a3b8;">${g.detail}</div>
+          </div>
+          <span class="badge ${g.pass ? 'ok' : 'bad'}">${g.pass ? 'PASS' : 'FAIL'}</span>
+        </div>
+      `).join('');
+
+      const pts = history[state.market.ticker] || [];
+      new Chart(document.getElementById('priceChart'), {
+        type: 'line',
+        data: {
+          labels: pts.map(p => new Date(p.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
+          datasets: [{
+            label: 'SAS Yes Ask (¢)',
+            data: pts.map(p => Math.round(p.yes_ask * 100)),
+            borderColor: '#38bdf8',
+            tension: 0.25,
+            fill: false
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: { y: { min: 50, max: 100, grid: { color: '#334155' } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+    load();
+  </script>
+</body>
+</html>
