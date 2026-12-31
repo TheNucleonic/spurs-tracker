@@ -1,26 +1,17 @@
 {
-  "updated_at": "2026-12-31T18:58:09.891869+00:00",
+  "updated_at": "2026-12-31T21:14:32.931370+00:00",
   "verdict": "BUY",
-  "score": 80,
+  "score": 85,
   "next_game": {
-    "event_id": "401910226",
-    "date": "2026-12-31T18:00Z",
-    "opponent": "Charlotte Hornets",
-    "opponent_abbr": "CHA",
-    "opponent_record": "14-18",
+    "event_id": "401910235",
+    "date": "2027-01-01T22:00Z",
+    "opponent": "Washington Wizards",
+    "opponent_abbr": "WSH",
+    "opponent_record": "12-22",
     "home_away": "@",
     "is_home": false
   },
   "upcoming_games": [
-    {
-      "event_id": "401910226",
-      "date": "2026-12-31T18:00Z",
-      "opponent": "Charlotte Hornets",
-      "opponent_abbr": "CHA",
-      "opponent_record": "14-18",
-      "home_away": "@",
-      "is_home": false
-    },
     {
       "event_id": "401910235",
       "date": "2027-01-01T22:00Z",
@@ -56,41 +47,44 @@
       "opponent_record": "22-13",
       "home_away": "vs.",
       "is_home": true
+    },
+    {
+      "event_id": "401910305",
+      "date": "2027-01-10T20:00Z",
+      "opponent": "Atlanta Hawks",
+      "opponent_abbr": "ATL",
+      "opponent_record": "19-13",
+      "home_away": "@",
+      "is_home": false
     }
   ],
   "lineup": {
-    "confirmed": true,
-    "status": "Clear",
-    "starters": [
-      "Julian Champagnie",
-      "Victor Wembanyama",
-      "Devin Vassell",
-      "Stephon Castle",
-      "Dylan Harper"
-    ]
+    "confirmed": false,
+    "status": "Not yet",
+    "starters": []
   },
   "market": {
-    "ticker": "KXNBAGAME-26DEC31SASCHA-SAS",
+    "ticker": "KXNBAGAME-27JAN01SASWAS-SAS",
     "title": "San Antonio wins",
-    "close_time": "2027-01-02T18:00:00Z",
-    "yes_ask": 0.73,
-    "yes_bid": 0.72,
-    "last_price": 0.73
+    "close_time": "2027-01-03T22:00:00Z",
+    "yes_ask": 0.87,
+    "yes_bid": 0.85,
+    "last_price": 0.87
   },
   "payout_10": {
-    "profit": 3.7,
-    "total": 13.7
+    "profit": 1.49,
+    "total": 11.49
   },
-  "session_low": 0.72,
-  "session_high": 0.78,
+  "session_low": 0.87,
+  "session_high": 0.87,
   "gates": [
     {
       "name": "Kalshi Price & Spread (70-79c: 40% | 80c+: 60%)",
       "weight": 60,
-      "points": 40,
-      "status": "partial",
+      "points": 60,
+      "status": "pass",
       "pass": true,
-      "detail": "Ask: 73c | Bid: 72c | Spread: 1c"
+      "detail": "Ask: 87c | Bid: 85c | Spread: 2c"
     },
     {
       "name": "Spurs Starters Healthy",
@@ -103,10 +97,10 @@
     {
       "name": "Schedule / Fatigue",
       "weight": 15,
-      "points": 15,
-      "status": "pass",
-      "pass": true,
-      "detail": "Clean schedule spot"
+      "points": 0,
+      "status": "fail",
+      "pass": false,
+      "detail": "Road B2B (@ WAS after @ CHA)"
     }
   ],
   "injuries": [
