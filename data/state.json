@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T16:30:32.603741+00:00",
+  "updated_at": "2026-12-31T18:58:09.891869+00:00",
   "verdict": "BUY",
   "score": 80,
   "next_game": {
@@ -59,21 +59,27 @@
     }
   ],
   "lineup": {
-    "confirmed": false,
-    "status": "Not yet",
-    "starters": []
+    "confirmed": true,
+    "status": "Clear",
+    "starters": [
+      "Julian Champagnie",
+      "Victor Wembanyama",
+      "Devin Vassell",
+      "Stephon Castle",
+      "Dylan Harper"
+    ]
   },
   "market": {
     "ticker": "KXNBAGAME-26DEC31SASCHA-SAS",
     "title": "San Antonio wins",
     "close_time": "2027-01-02T18:00:00Z",
-    "yes_ask": 0.78,
-    "yes_bid": 0.77,
-    "last_price": 0.78
+    "yes_ask": 0.73,
+    "yes_bid": 0.72,
+    "last_price": 0.73
   },
   "payout_10": {
-    "profit": 2.82,
-    "total": 12.82
+    "profit": 3.7,
+    "total": 13.7
   },
   "session_low": 0.72,
   "session_high": 0.78,
@@ -84,7 +90,7 @@
       "points": 40,
       "status": "partial",
       "pass": true,
-      "detail": "Ask: 78c | Bid: 77c | Spread: 1c"
+      "detail": "Ask: 73c | Bid: 72c | Spread: 1c"
     },
     {
       "name": "Spurs Starters Healthy",
