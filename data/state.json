@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T21:14:32.931370+00:00",
+  "updated_at": "2026-12-31T22:46:24.390195+00:00",
   "verdict": "BUY",
   "score": 85,
   "next_game": {
@@ -35,7 +35,7 @@
       "date": "2027-01-07T01:00Z",
       "opponent": "Indiana Pacers",
       "opponent_abbr": "IND",
-      "opponent_record": "15-18",
+      "opponent_record": "15-19",
       "home_away": "vs.",
       "is_home": true
     },
@@ -53,7 +53,7 @@
       "date": "2027-01-10T20:00Z",
       "opponent": "Atlanta Hawks",
       "opponent_abbr": "ATL",
-      "opponent_record": "19-13",
+      "opponent_record": "20-13",
       "home_away": "@",
       "is_home": false
     }
@@ -67,16 +67,16 @@
     "ticker": "KXNBAGAME-27JAN01SASWAS-SAS",
     "title": "San Antonio wins",
     "close_time": "2027-01-03T22:00:00Z",
-    "yes_ask": 0.87,
-    "yes_bid": 0.85,
-    "last_price": 0.87
+    "yes_ask": 0.89,
+    "yes_bid": 0.88,
+    "last_price": 0.89
   },
   "payout_10": {
-    "profit": 1.49,
-    "total": 11.49
+    "profit": 1.24,
+    "total": 11.24
   },
   "session_low": 0.87,
-  "session_high": 0.87,
+  "session_high": 0.89,
   "gates": [
     {
       "name": "Kalshi Price & Spread (70-79c: 40% | 80c+: 60%)",
@@ -84,7 +84,7 @@
       "points": 60,
       "status": "pass",
       "pass": true,
-      "detail": "Ask: 87c | Bid: 85c | Spread: 2c"
+      "detail": "Ask: 89c | Bid: 88c | Spread: 1c"
     },
     {
       "name": "Spurs Starters Healthy",
