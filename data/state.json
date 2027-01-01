@@ -1,7 +1,7 @@
 {
-  "updated_at": "2027-01-01T16:50:56.928361+00:00",
-  "verdict": "BUY",
-  "score": 85,
+  "updated_at": "2027-01-01T21:58:16.746415+00:00",
+  "verdict": "DON'T",
+  "score": 60,
   "next_game": {
     "event_id": "401910235",
     "date": "2027-01-01T22:00Z",
@@ -67,13 +67,13 @@
     "ticker": "KXNBAGAME-27JAN01SASWAS-SAS",
     "title": "San Antonio wins",
     "close_time": "2027-01-03T22:00:00Z",
-    "yes_ask": 0.86,
-    "yes_bid": 0.85,
+    "yes_ask": 0.85,
+    "yes_bid": 0.84,
     "last_price": 0.85
   },
   "payout_10": {
-    "profit": 1.63,
-    "total": 11.63
+    "profit": 1.76,
+    "total": 11.76
   },
   "session_low": 0.85,
   "session_high": 0.89,
@@ -84,15 +84,15 @@
       "points": 60,
       "status": "pass",
       "pass": true,
-      "detail": "Ask: 86c | Bid: 85c | Spread: 1c"
+      "detail": "Ask: 85c | Bid: 84c | Spread: 1c"
     },
     {
       "name": "Spurs Starters Healthy",
       "weight": 25,
-      "points": 25,
-      "status": "pass",
-      "pass": true,
-      "detail": "All clear"
+      "points": 0,
+      "status": "fail",
+      "pass": false,
+      "detail": "Wemby out: False, Core out: 2"
     },
     {
       "name": "Schedule / Fatigue",
@@ -105,14 +105,24 @@
   ],
   "injuries": [
     {
-      "player": "Jayden Quaintance",
+      "player": "Julian Champagnie",
       "status": "Out",
-      "comment": "Quaintance (knee) remains on the inactive list for Thursday's game against the Hornets."
+      "comment": "Champagnie is out for Friday's game against the Wizards due to rest."
     },
     {
       "player": "Keldon Johnson",
       "status": "Out",
-      "comment": "Johnson (hamstring) won't play Thursday against the Hornets."
+      "comment": "Johnson (hamstring) is out for Friday's game against the Wizards."
+    },
+    {
+      "player": "Stephon Castle",
+      "status": "Out",
+      "comment": "Castle is out for Friday's game against the Wizards due to rest."
+    },
+    {
+      "player": "Jayden Quaintance",
+      "status": "Out",
+      "comment": "Quaintance (knee) remains on the inactive list for Thursday's game against the Hornets."
     },
     {
       "player": "Maliq Brown",
