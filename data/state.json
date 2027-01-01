@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T07:13:38.463411+00:00",
+  "updated_at": "2027-01-01T15:53:56.175478+00:00",
   "verdict": "BUY",
   "score": 85,
   "next_game": {
@@ -67,15 +67,15 @@
     "ticker": "KXNBAGAME-27JAN01SASWAS-SAS",
     "title": "San Antonio wins",
     "close_time": "2027-01-03T22:00:00Z",
-    "yes_ask": 0.87,
-    "yes_bid": 0.86,
-    "last_price": 0.87
+    "yes_ask": 0.85,
+    "yes_bid": 0.84,
+    "last_price": 0.85
   },
   "payout_10": {
-    "profit": 1.49,
-    "total": 11.49
+    "profit": 1.76,
+    "total": 11.76
   },
-  "session_low": 0.87,
+  "session_low": 0.85,
   "session_high": 0.89,
   "gates": [
     {
@@ -84,7 +84,7 @@
       "points": 60,
       "status": "pass",
       "pass": true,
-      "detail": "Ask: 87c | Bid: 86c | Spread: 1c"
+      "detail": "Ask: 85c | Bid: 84c | Spread: 1c"
     },
     {
       "name": "Spurs Starters Healthy",
