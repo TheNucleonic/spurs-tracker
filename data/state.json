@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T21:58:16.746415+00:00",
+  "updated_at": "2027-01-01T22:22:55.324501+00:00",
   "verdict": "DON'T",
   "score": 60,
   "next_game": {
@@ -59,21 +59,27 @@
     }
   ],
   "lineup": {
-    "confirmed": false,
-    "status": "Not yet",
-    "starters": []
+    "confirmed": true,
+    "status": "Clear",
+    "starters": [
+      "Carter Bryant",
+      "Victor Wembanyama",
+      "Devin Vassell",
+      "Dylan Harper",
+      "Ja'Kobi Gillespie"
+    ]
   },
   "market": {
     "ticker": "KXNBAGAME-27JAN01SASWAS-SAS",
     "title": "San Antonio wins",
     "close_time": "2027-01-03T22:00:00Z",
-    "yes_ask": 0.85,
-    "yes_bid": 0.84,
+    "yes_ask": 0.86,
+    "yes_bid": 0.85,
     "last_price": 0.85
   },
   "payout_10": {
-    "profit": 1.76,
-    "total": 11.76
+    "profit": 1.63,
+    "total": 11.63
   },
   "session_low": 0.85,
   "session_high": 0.89,
@@ -84,7 +90,7 @@
       "points": 60,
       "status": "pass",
       "pass": true,
-      "detail": "Ask: 85c | Bid: 84c | Spread: 1c"
+      "detail": "Ask: 86c | Bid: 85c | Spread: 1c"
     },
     {
       "name": "Spurs Starters Healthy",
