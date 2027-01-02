@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T00:54:41.755641+00:00",
+  "updated_at": "2027-01-02T02:34:42.450621+00:00",
   "verdict": "DON'T",
   "score": 55,
   "next_game": {
@@ -67,16 +67,16 @@
     "ticker": "KXNBAGAME-27JAN03SASMIN-SAS",
     "title": "San Antonio wins",
     "close_time": "2027-01-06T00:00:00Z",
-    "yes_ask": 0.73,
-    "yes_bid": 0.71,
-    "last_price": 0.74
+    "yes_ask": 0.77,
+    "yes_bid": 0.74,
+    "last_price": 0.77
   },
   "payout_10": {
-    "profit": 3.7,
-    "total": 13.7
+    "profit": 2.99,
+    "total": 12.99
   },
   "session_low": 0.73,
-  "session_high": 0.73,
+  "session_high": 0.77,
   "gates": [
     {
       "name": "Kalshi Price & Spread (70-79c: 40% | 80c+: 60%)",
@@ -84,7 +84,7 @@
       "points": 40,
       "status": "partial",
       "pass": true,
-      "detail": "Ask: 73c | Bid: 71c | Spread: 2c"
+      "detail": "Ask: 77c | Bid: 74c | Spread: 3c"
     },
     {
       "name": "Spurs Starters Healthy",
